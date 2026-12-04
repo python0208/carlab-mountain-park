@@ -1,0 +1,16 @@
+{
+  "origin": "Original CARLAB procedural textures",
+  "seed": 4070,
+  "size": 384,
+  "surfaces": [
+    "road",
+    "gravel",
+    "concrete",
+    "sandstone",
+    "rock",
+    "bridge red",
+    "brick",
+    "land",
+    "river"
+  ]
+}
