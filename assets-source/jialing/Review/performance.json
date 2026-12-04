@@ -1,0 +1,103 @@
+{
+  "baseline": {
+    "art": "classic",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B370 GPU (0x0000B081) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "samples": 1799,
+    "median_fps": 59.88023952095874,
+    "p95_frame_ms": 16.899999999999636,
+    "mean_fps": 59.872865843471004,
+    "camera_hz": 9.718108296994737,
+    "final_y": 3.8538125000007346,
+    "contact": null,
+    "assets": [
+      {
+        "file": "horizon.glb",
+        "ms": 6.200000047683716,
+        "bytes": 19336
+      },
+      {
+        "file": "car-1.glb",
+        "ms": 29.200000047683716,
+        "bytes": 611184
+      },
+      {
+        "file": "sector-1-0.glb",
+        "ms": 42.200000047683716,
+        "bytes": 1428356
+      },
+      {
+        "file": "sector-1-1.glb",
+        "ms": 34.39999985694885,
+        "bytes": 983264
+      },
+      {
+        "file": "sector-2-0.glb",
+        "ms": 37.799999952316284,
+        "bytes": 1098632
+      },
+      {
+        "file": "sector-2-1.glb",
+        "ms": 45.59999990463257,
+        "bytes": 2587932
+      }
+    ]
+  },
+  "candidate": {
+    "art": "jialing",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B370 GPU (0x0000B081) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "samples": 1799,
+    "median_fps": 59.88023952095874,
+    "p95_frame_ms": 16.899999999999636,
+    "mean_fps": 59.842991151319644,
+    "camera_hz": 9.74652385065962,
+    "final_y": 3.8700125000007395,
+    "contact": null,
+    "assets": [
+      {
+        "file": "car-1.glb",
+        "ms": 27.09999990463257,
+        "bytes": 611184
+      },
+      {
+        "file": "horizon.glb",
+        "ms": 53.09999990463257,
+        "bytes": 2077576
+      },
+      {
+        "file": "sector-1-0.glb",
+        "ms": 66.70000004768372,
+        "bytes": 3886572
+      },
+      {
+        "file": "sector-2-0.glb",
+        "ms": 57.09999990463257,
+        "bytes": 2443312
+      },
+      {
+        "file": "sector-1-1.glb",
+        "ms": 60.700000047683716,
+        "bytes": 2915436
+      },
+      {
+        "file": "sector-2-1.glb",
+        "ms": 69.19999980926514,
+        "bytes": 4905384
+      }
+    ]
+  },
+  "gate": {
+    "min_fps": 30,
+    "max_p95_regression": 0.15,
+    "p95_regression": 0.0,
+    "comparable": true,
+    "passed": true
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "baseline": {
+    "art": "classic",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B370 GPU (0x0000B081) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "samples": 1798,
+    "median_fps": 59.88023952095874,
+    "p95_frame_ms": 16.80000000000291,
+    "mean_fps": 59.839584650673075,
+    "camera_hz": 9.851233068186447,
+    "final_y": 3.875412500000741,
+    "contact": null,
+    "assets": [
+      {
+        "file": "horizon.glb",
+        "ms": 8.200000047683716,
+        "bytes": 19336
+      },
+      {
+        "file": "car-1.glb",
+        "ms": 26.899999856948853,
+        "bytes": 611184
+      },
+      {
+        "file": "sector-1-0.glb",
+        "ms": 33,
+        "bytes": 1428356
+      },
+      {
+        "file": "sector-1-1.glb",
+        "ms": 24.5,
+        "bytes": 983264
+      },
+      {
+        "file": "sector-2-0.glb",
+        "ms": 27.100000143051147,
+        "bytes": 1098632
+      },
+      {
+        "file": "sector-2-1.glb",
+        "ms": 40.799999952316284,
+        "bytes": 2587932
+      }
+    ]
+  },
+  "candidate": {
+    "art": "jialing",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) B370 GPU (0x0000B081) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "samples": 1799,
+    "median_fps": 59.88023952095874,
+    "p95_frame_ms": 16.80000000000291,
+    "mean_fps": 59.87286584393495,
+    "camera_hz": 9.718108297070042,
+    "final_y": 3.8430125000007314,
+    "contact": null,
+    "assets": [
+      {
+        "file": "horizon.glb",
+        "ms": 66.79999995231628,
+        "bytes": 1517964
+      },
+      {
+        "file": "car-1.glb",
+        "ms": 41.700000047683716,
+        "bytes": 611184
+      },
+      {
+        "file": "sector-1-0.glb",
+        "ms": 101.30000019073486,
+        "bytes": 3886572
+      },
+      {
+        "file": "sector-2-0.glb",
+        "ms": 82.20000004768372,
+        "bytes": 2443312
+      },
+      {
+        "file": "sector-1-1.glb",
+        "ms": 95.29999995231628,
+        "bytes": 2915436
+      },
+      {
+        "file": "sector-2-1.glb",
+        "ms": 111.5,
+        "bytes": 4905384
+      }
+    ]
+  }
+}

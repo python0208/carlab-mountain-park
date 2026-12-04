@@ -1,0 +1,119 @@
+{
+  "baseline": {
+    "tiles": [
+      {
+        "file": "horizon.glb",
+        "bytes": 19336,
+        "triangles": 216,
+        "primitives": 3,
+        "sha256": "197acaadd5f2bfdf2c5ddbeae4e0da0b65c020bfad206fa8ba9bd59d91e9c7c4"
+      },
+      {
+        "file": "sector-0-0.glb",
+        "bytes": 3073004,
+        "triangles": 53730,
+        "primitives": 24,
+        "sha256": "aed5b2637f246c6aebdef319b7662a49801dcda810a868ca9cb9c187f3799733"
+      },
+      {
+        "file": "sector-0-1.glb",
+        "bytes": 2342476,
+        "triangles": 34780,
+        "primitives": 25,
+        "sha256": "9037f6513673bec7c9a95236f16a54009e34bd809d07cbd0ceaa635c688d4c60"
+      },
+      {
+        "file": "sector-1-0.glb",
+        "bytes": 1428356,
+        "triangles": 33445,
+        "primitives": 22,
+        "sha256": "7e73359b4937eee9cadd5c1c7d11fe9ae4a47439e1bee71de5cf47b76086b6ed"
+      },
+      {
+        "file": "sector-1-1.glb",
+        "bytes": 983264,
+        "triangles": 22781,
+        "primitives": 25,
+        "sha256": "f149a504fef4413a4da25e0eb41f30e869ab1db589c0f3689996cbe5774306a8"
+      },
+      {
+        "file": "sector-2-0.glb",
+        "bytes": 1098632,
+        "triangles": 22365,
+        "primitives": 22,
+        "sha256": "05f291a1aa5201cf0d8237413e3ccae117a212a4c53bfab8647c319a1a3d6016"
+      },
+      {
+        "file": "sector-2-1.glb",
+        "bytes": 2587932,
+        "triangles": 44923,
+        "primitives": 27,
+        "sha256": "20a4bc3726fa4454d689363cae0e33797c67c47bb691029d79adc5c714118dd8"
+      }
+    ],
+    "total": {
+      "bytes": 11533000,
+      "triangles": 212240,
+      "primitives": 148
+    }
+  },
+  "candidate": {
+    "tiles": [
+      {
+        "file": "horizon.glb",
+        "bytes": 2077576,
+        "triangles": 43290,
+        "primitives": 6,
+        "sha256": "d8c0f2154ba495778ac0bf32cc1fd25b79e332d7f346442b1ec3171c9318a404"
+      },
+      {
+        "file": "sector-0-0.glb",
+        "bytes": 5709504,
+        "triangles": 85942,
+        "primitives": 37,
+        "sha256": "9a9b6add5f81e2eb221fb0d2a61c4f479b7ef42234a1aa3ecb8f77e9bae5a92e"
+      },
+      {
+        "file": "sector-0-1.glb",
+        "bytes": 3101936,
+        "triangles": 41686,
+        "primitives": 26,
+        "sha256": "97af55273dab23d72c10aa848cff6089ec0da91dbbd983d4756ce050292b28b0"
+      },
+      {
+        "file": "sector-1-0.glb",
+        "bytes": 3886572,
+        "triangles": 55133,
+        "primitives": 29,
+        "sha256": "779b06b63fbfc521873bd5f97a373dc2aca2e213399ad24a8f493ecc1418ce27"
+      },
+      {
+        "file": "sector-1-1.glb",
+        "bytes": 2915436,
+        "triangles": 41269,
+        "primitives": 29,
+        "sha256": "715604a9d1fb37315eae741d98350a8a511bebd1215fd440a5d41d52db7defab"
+      },
+      {
+        "file": "sector-2-0.glb",
+        "bytes": 2443312,
+        "triangles": 34515,
+        "primitives": 25,
+        "sha256": "628d2ba395eb8d488813e14b9da0aa4c141bb7991d138c715cb5513f1c934186"
+      },
+      {
+        "file": "sector-2-1.glb",
+        "bytes": 4905384,
+        "triangles": 68679,
+        "primitives": 31,
+        "sha256": "ff21a6823386dd9e12420bf57d684fe8b42681e4174157f77d17fa546a366a9e"
+      }
+    ],
+    "total": {
+      "bytes": 25039720,
+      "triangles": 370514,
+      "primitives": 183
+    }
+  },
+  "classic_distribution_unchanged": true
+}
