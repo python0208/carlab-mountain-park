@@ -1,0 +1,15 @@
+{
+  "id": "jialing",
+  "prefix": "/art/jialing",
+  "contract_sha256": "0e9bcf2407d0ef1e72ed987b9b8b37c4a62d194e8bd4fab22def34e4c9fb83d3",
+  "near_detail_m": 19,
+  "tiles": [
+    "sector-0-0",
+    "sector-1-0",
+    "sector-2-0",
+    "sector-0-1",
+    "sector-1-1",
+    "sector-2-1",
+    "horizon"
+  ]
+}
