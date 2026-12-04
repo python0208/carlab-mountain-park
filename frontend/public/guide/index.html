@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用与开发手册 · CARLAB 山地试验园</title>
+  <link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+<header class="bar"><div><strong>CARLAB</strong><span>山地试验园</span></div><a href="/">返回游戏 <span aria-hidden="true">↗</span></a></header>
+<div class="manual">
+  <nav aria-label="手册目录">
+    <span class="nav-heading">使用与开发手册</span>
+    <a href="#start">开始之前</a>
+    <a href="#monitor">监视器与排查</a>
+    <a href="#catalog">传感器与数据单位</a>
+    <a href="#api">Python 方法速查</a>
+    <a href="#examples">读取与调试示例</a>
+    <a href="#keyboard">键盘、车速和转向</a>
+    <a href="#http">直接调用本机接口</a>
+    <a href="#lessons">六关怎么测试</a>
+    <a href="#drills">漂移与坡道跳跃</a>
+  </nav>
+  <main>
+    <div class="intro">
+      <p class="kicker">CARLAB DEVELOPER GUIDE</p>
+      <h1>使用与开发手册</h1>
+      <p>用 Python 打开传感器、读取输出，观察控制指令如何让小车改变速度和方向。</p>
+      <a href="#monitor" class="primary">开始调试传感器 ↓</a>
+    </div>
+    <section id="start">
+      <h2>开始之前</h2>
+      <ol>
+        <li>在 Windows x64 安装 Python 3.12，解压学生包并双击 <code>Start-CARLAB.cmd</code>。启动器会打开游戏，也可以在浏览器输入启动窗口显示的地址。</li>
+        <li>在当前游戏页打开 <strong>Python 工作台</strong>。在「程序」页编写代码，点「运行」。看 Python 的 <code>print()</code> 输出和错误请切到「日志」。</li>
+        <li>每个任务有自己的正式代码。保存后下次可以继续编辑。想验证现成方案时，选「可运行示例 → 试跑此关 → 运行」，退出试跑即可回到正式委托。</li>
+      </ol>
+      <p>游戏端接收按键并渲染相机，Python 走本机接口读取传感器和发送速度、转角，后端推进仿真。保留一个游戏控制页。切到后台会暂停，回到游戏页后点「继续」。关闭游戏页会结束当前 Python 进程。</p>
+      <p>通过正式车库试车后，赶路和开放探索可以直接按键驾驶。游戏会在第一次按键时启动已保存的「键盘驾驶」程序。要改按键、车速或控制逻辑，在 Python 工作台修改并点「保存」，回到游戏画面按键即可生效。正式委托继续用各自独立的程序。</p>
+      <p>在游戏画面按住鼠标左键拖动可转动视角，用滚轮缩放。切到全景后，也可以按住右键拖动平移地图。顶部的圆箭头恢复当前预设视角。普通窗口下，游戏画面获得焦点后可按 <kbd>Esc</kbd> 暂停或继续程序。暂停后可在委托面板点「回到起点」重新开始。</p>
+    </section>
+    <section id="monitor">
+      <h2>监视器与排查</h2>
+      <p>在**工作台**选择「<strong>传感器 → 载入诊断代码</strong>」，切回程序后点击「运行」，再打开传感器页。诊断脚本打开全部设备、展示处理图并打印输出。它只采集数据，当前关卡的仿真时钟仍会推进。建议在车库或独立试跑中先检查。</p>
+      <ul>
+        <li><strong>相机原图</strong>展示前后视图、原始帧编号和采集时间。「Python 图像处理」由程序用 <code>show_image</code> 或 <code>show_pipeline</code> 上报。</li>
+        <li><strong>超声波</strong>逐行显示前、后、左、右传感器是否打开、是否有回波、距离和仿真时间。</li>
+        <li><strong>毫米波雷达</strong>显示检测扇区和每个检测的距离、方位、径向相对速度。表格角度用度，Python 与 JSON 使用弧度。橙色点表示距离在缩小。</li>
+        <li><strong>捉住某一帧</strong>可点「冻结」，它只冻结监视器。点「恢复实时」继续观察。点「导出 JSON」可保存当前数值快照和帧元数据。图像像素通过相机读取及图像处理接口取得。</li>
+      </ul>
+      <div class="table"><table><thead><tr><th>看到的现象</th><th>先检查什么</th></tr></thead><tbody>
+        <tr><td>相机关闭或一直等待</td><td>检查设备名、<code>.open()</code>、Python 日志和页面是否暂停。第一帧到达前返回 <code>None</code>。</td></tr>
+        <tr><td>超声波无回波</td><td>检查探头位置及目标是否进入波束和 3 m 量程。用 <code>valid</code> 判断有效性。</td></tr>
+        <tr><td>雷达有帧、检测数为 0</td><td>已正常采样。把车开向正前方可反射目标，或在跟车、制动关测试。</td></tr>
+        <tr><td>处理图没变化</td><td>检查是否冻结、程序是否在循环里处理新帧，以及 <code>frame_id</code> 是否来自本帧。</td></tr>
+        <tr><td>按键时车没动</td><td>运行程序后点击游戏画面。检查按键状态、速度单位、后台暂停和日志。</td></tr>
+      </tbody></table></div>
+    </section>
+    <section id="catalog">
+      <h2>传感器、坐标和单位</h2>
+      <div class="table"><table><thead><tr><th>设备</th><th>位置与模型</th><th>输出</th></tr></thead><tbody>
+        <tr><td>相机</td><td>前视 <code>front</code>、后视 <code>rear</code>。每路目标约 10 FPS，取决于浏览器渲染。</td><td><code>CameraFrame</code> 或 <code>None</code>。<code>image</code> 是 320 × 240 的 BGR NumPy 图像，数组形状为 (240, 320, 3)，另外有 <code>frame_id</code>、<code>time</code>、<code>camera</code>。</td></tr>
+        <tr><td>超声波</td><td>前后左右四向。使用水平多射线近似，每路最大 3 m。</td><td><code>sensor</code>、<code>distance_m</code>、<code>valid</code>、<code>time</code>。关闭返回 <code>None</code>。无回波时 <code>valid=False</code>，距离值为 3.0，表示量程上限。</td></tr>
+        <tr><td>毫米波雷达</td><td>前向平面检测，最大 8 m，总视场 70°，仿真采样 10 Hz。</td><td><code>frame_id</code>、<code>tick</code>、<code>time</code> 和 <code>detections</code>。每个检测有 <code>range_m</code>、<code>azimuth_rad</code>、<code>range_rate_mps</code>。方位正值指向左侧，径向速度负值表示距离缩小。</td></tr>
+        <tr><td>理想里程计</td><td>相对关卡起点的平面估计。重新放置车辆后归零。</td><td><code>forward_m</code>、<code>left_m</code>、<code>heading_rad</code>、<code>speed_mps</code>、<code>steering_rad</code>、<code>time</code>。可直接读。</td></tr>
+      </tbody></table></div>
+      <p><code>time</code> 表示仿真秒数。相邻两次循环可能读到同一份相机或雷达采样，建议用 <code>frame_id</code> 去重。雷达给的是相对检测，<code>range_rate_mps</code> 是径向相对速度。驶入弯道时，它会随观测角度变化。当前场景使用教学用理想或简化车载传感器模型。</p>
+    </section>
+    <section id="api">
+      <h2>Python 方法速查</h2>
+      <div class="table"><table><thead><tr><th>方法</th><th>参数与行为</th></tr></thead><tbody>
+        <tr><td><code>Node(name="student")</code></td><td>从 <code>carlab_park</code> 导入，创建当前运行会话的客户端。<code>name</code> 可用于区分控制程序。</td></tr>
+        <tr><td><code>node.step(seconds=0.05)</code></td><td>等待仿真推进，刷新 <code>node.time</code> 和键盘状态。周期允许 0.02–1 s，可写 <code>while node.step():</code>。会话结束时返回 <code>False</code>，平台也可能直接结束子进程。</td></tr>
+        <tr><td><code>node.key_pressed(code)</code></td><td>读最近一次按键状态。按键用 <code>KeyW</code>、<code>ArrowUp</code>、<code>Space</code> 等物理键代码。</td></tr>
+        <tr><td><code>node.drive(speed_mps, steering_rad)</code></td><td>设置电机的目标车速与舵机对应的前轮转角。正车速前进，负车速倒车，正舵角左转。仿真默认前进上限 3 m/s、倒车上限 1 m/s，前轮最大转角约 30°。每 0.5 s 内需重新发送一次。</td></tr>
+        <tr><td><code>node.camera(name="front")</code></td><td>相机对象，可用 <code>.open()</code> 和 <code>.close()</code>。用 <code>node.read_camera(name)</code> 取最新画面。</td></tr>
+        <tr><td><code>node.ultrasonic(name="front")</code></td><td>超声波对象，可用 <code>.open()</code> 和 <code>.close()</code>。用 <code>node.read_ultrasonic(name)</code> 取最近一次量测。</td></tr>
+        <tr><td><code>node.radar(name="front")</code></td><td>前向雷达对象，可用 <code>.open()</code> 和 <code>.close()</code>。用 <code>node.read_radar()</code> 取最新帧。设备关着或还没出帧时返回 <code>None</code>。</td></tr>
+        <tr><td><code>node.read_odometry()</code></td><td>读取相对位移、航向、实际速度、实际转角和仿真时间，无需开启。</td></tr>
+        <tr><td><code>node.read_dynamics()</code></td><td>读取仿真的侧滑、偏航和垂直运动数据，无需开启。</td></tr>
+        <tr><td><code>node.show_image(name, image, frame_id=0)</code></td><td>在监视器展示一张处理图。相同名称更新原卡片，使用不同名称可并列观察。支持 NumPy 灰度或彩色图，像素按 0–255 处理。建议传入对应原图的帧号。</td></tr>
+        <tr><td><code>node.show_pipeline(stages, frame_id)</code></td><td><code>stages</code> 为「名称 → NumPy 图像」字典，支持 1–8 个阶段，统一关联同一个原图帧号。</td></tr>
+        <tr><td><code>print(...)</code></td><td>输出到工作台「日志」。普通调试可隔几帧或半秒打印一次，方便阅读。</td></tr>
+      </tbody></table></div>
+    </section>
+    <section id="examples">
+      <h2>读取与调试示例</h2>
+      <p>下面的程序可直接放进网页工作台。它打开前相机、前超声波和雷达，并把二值化结果送回监视器。完整的双相机、四向超声波版本可在网页载入。 <a href="/api/guide/code/sensor-probe">下载完整诊断程序</a></p>
+      <pre><code>import cv2
+from carlab_park import Node
+
+node = Node("传感器练习")
+node.camera("front").open()
+node.ultrasonic("front").open()
+node.radar().open()
+
+last_frame = -1
+last_log = -1.0
+while node.step(0.05):
+    frame = node.read_camera("front")
+    if frame is not None and frame.frame_id != last_frame:
+        last_frame = frame.frame_id
+        gray = cv2.cvtColor(frame.image, cv2.COLOR_BGR2GRAY)
+        _, binary = cv2.threshold(gray, 168, 255, cv2.THRESH_BINARY)
+        node.show_pipeline({"灰度": gray, "二值化": binary}, frame.frame_id)
+
+    if node.time - last_log &gt;= 0.5:
+        last_log = node.time
+        reading = node.read_ultrasonic("front")
+        if reading is not None and reading["valid"]:
+            print("前方距离", reading["distance_m"], "m")
+        radar = node.read_radar()
+        if radar is not None:
+            for target in radar["detections"]:
+                print("雷达检测", target["range_m"], target["azimuth_rad"],
+                      target["range_rate_mps"])</code></pre>
+    </section>
+    <section id="keyboard">
+      <h2>键盘、车速和转向</h2>
+      <p>用 <code>Node</code> 时，可以自己改用任意键或改成传感器自动驾驶。常用写法如下。启动后先点击游戏画面，编辑器获得焦点时，驾驶按键会清空。</p>
+      <pre><code>from carlab_park import Node
+
+node = Node("手动练习")
+while node.step(0.05):
+    speed = 0.6 if node.key_pressed("KeyW") else -0.4 if node.key_pressed("KeyS") else 0.0
+    angle = 0.25 if node.key_pressed("KeyA") else -0.25 if node.key_pressed("KeyD") else 0.0
+    node.drive(speed, angle)</code></pre>
+      <p>你也可以改用 Python 标准库，通过本机 HTTP 自己读取按键、计算速度和转角。在「可运行示例 → 车库试车」选择「Python 标准库 HTTP」，然后载入或试跑。程序可以自行组织键盘采集或采用别的桌面输入接口。手动关卡仍以游戏画面焦点及浏览器按键事件为验收依据。 <a href="/api/guide/code/manual-http">下载不用 Node 的完整程序</a></p>
+    </section>
+    <section id="http">
+      <h2>直接调用本机接口</h2>
+      <p>从网页运行 Python 时，平台提供环境变量 <code>CARLAB_PARK_URL</code> 和 <code>CARLAB_PARK_RUN</code>。把后者放在请求头 <code>x-park-run</code> 中。运行结束后，该凭证会失效，接口响应 409。这里适合编写自己的 Python 客户端及练习协议。请在本机游戏进程内使用。</p>
+      <div class="table"><table><thead><tr><th>方法与路径</th><th>输入或输出</th></tr></thead><tbody>
+        <tr><td><code>GET /sdk/status</code></td><td>获取 <code>time</code> 与当前 <code>keys</code>。</td></tr>
+        <tr><td><code>GET /sdk/step?after=0&amp;period=0.05</code></td><td>传上一次返回的仿真时间。返回 <code>time</code>、<code>keys</code>、<code>ready</code>，为 <code>False</code> 时继续等待。</td></tr>
+        <tr><td><code>POST /sdk/control</code></td><td>发送控制 JSON。例如 <code>{"kind":"drive","speed":0.5,"steering":0.2}</code>。设备控制可用 <code>{"kind":"device","sensor":"camera","name":"front","on":true}</code>，<code>sensor</code> 也支持 <code>ultrasonic</code>、<code>radar</code>。设备关闭时发送 <code>"on":false</code>。</td></tr>
+        <tr><td><code>GET /sdk/camera/front</code></td><td>JPEG 字节，用响应头 <code>x-frame</code> 和 <code>x-time</code> 取帧号和仿真时间。没有图像时返回 204。后视用 <code>rear</code>。</td></tr>
+        <tr><td><code>GET /sdk/ultrasonic/left</code></td><td>返回当前探头读数 JSON 或 <code>null</code>。方向可换为 <code>front</code>、<code>rear</code>、<code>left</code>、<code>right</code>。</td></tr>
+        <tr><td><code>GET /sdk/radar</code></td><td>返回前向检测帧 JSON 或 <code>null</code>。</td></tr>
+        <tr><td><code>GET /sdk/odometry</code></td><td>返回里程计 JSON。</td></tr>
+        <tr><td><code>GET /sdk/dynamics</code></td><td>返回车辆动力学 JSON。字段见下方操控练习。</td></tr>
+        <tr><td><code>POST /sdk/control</code> 处理图</td><td>JSON 使用 <code>kind="image"</code>、<code>name</code>、<code>frame_id</code>、<code>image</code> 四个字段。<code>image</code> 是 Base64 编码的 JPEG。连续上报相同名称会刷新处理卡片。</td></tr>
+      </tbody></table></div>
+    </section>
+    <section id="lessons">
+      <h2>六关怎么测试</h2>
+      <div class="table"><table><thead><tr><th>任务</th><th>调试关注点</th></tr></thead><tbody>
+        <tr><td>车库试车</td><td>用 W/S 和 A/D，按任务标记前进、倒车、转入交接区，松开按键停车。两种键盘实现都能载入。</td></tr>
+        <tr><td>视觉巡检</td><td>比较前视原图、二值图、左右白线和中心线。注意路面弯曲导致的感知变化。</td></tr>
+        <tr><td>施工绕行</td><td>检查围挡掩码和雷达距离。同一份代码测试两套围挡，第二套需点击开始后再次运行。</td></tr>
+        <tr><td>搜位倒库</td><td>观察左侧超声波、后视相机和里程计，检查程序发现空位后的倒车轨迹。</td></tr>
+        <tr><td>弯道跟车</td><td>在雷达检测中观察方位、相对距离和速度，区分直行与转弯时的测量。</td></tr>
+        <tr><td>紧急制动</td><td>监视距离与闭合速度，日志可查看触发制动时的量测。</td></tr>
+      </tbody></table></div>
+      <p>无输出时先检查程序是否在持续运行、设备是否开启、界面是否处于仿真暂停或监视器冻结状态。</p>
+    </section>
+    <section id="drills">
+      <h2>漂移与坡道跳跃</h2>
+      <p>在 <strong>Python 工作台 → 可运行示例</strong> 选择练习，点击 <strong>试跑此关 → 运行</strong>。你可以先运行示例，再调速度、侧滑阈值和舵角观察结果。退出试跑后会回到原委托。</p>
+      <p><strong>漂移与救车</strong>用 <code>slipping</code> 和 <code>lateral_speed_mps</code> 确认实际侧滑，再用 <code>yaw_rate_rps</code> 观察车头转动幅度。横向速度正值朝车体左侧，偏航角速度正值表示向左转。连续侧滑须达到 0.28 秒，之后稳定行驶至少 0.36 秒。</p>
+      <p><strong>坡道跳跃</strong>用 <code>drive()</code> 控制入坡速度和方向。轮子离地后按重力计算垂直运动。<code>grounded</code> 表示是否接地，<code>height_above_ground_m</code> 是相对原地图地面的高度，<code>vertical_speed_mps</code> 为正表示上升。检测到先离地再接地后，在停止区停稳。把入坡速度降到 0.9 m/s 可观察落点偏短。</p>
+      <p>教学模型采用固定坡面、离地惯性和简化的落地过程。可用 <strong>传感器 → 车辆动力学</strong> 查看实时量测，使用 <strong>导出 JSON</strong> 保存起跳速度、落点、跳距和落地冲击等结果。</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

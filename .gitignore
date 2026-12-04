@@ -1,0 +1,21 @@
+.venv/
+.park-data/
+__pycache__/
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+release/
+*.blend1
+
+# Original high-poly inputs are distributed as a GitHub Release asset.
+/assets-source/car1.stl
+/assets-source/car2.stl
+
+# Backup and machine-specific files.
+*.blend2
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key

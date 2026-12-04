@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171c1b">
+    <title>CARLAB 山地试验园</title>
+  </head>
+  <body>
+    <main id="park">
+      <div id="world" tabindex="0" aria-label="游戏画面，点击后接收驾驶按键" aria-describedby="view-help"></div>
+      <div id="loading"><div class="mark"><i></i><i></i><i></i></div><span>正在装载山地试验园</span></div>
+      <div class="vignette"></div>
+      <header class="bar">
+        <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><b>CARLAB</b><span>山地试验园</span></div></div>
+        <div class="top-state"><i id="live-dot"></i><span id="connection">正在接入</span><span class="pipe"></span><span id="district">西区 · 试验车库</span></div>
+        <nav class="toolbox" aria-label="游戏工具">
+          <button id="garage-open" class="button ghost">车库</button>
+          <button id="view-change" class="button ghost camera-button" title="切换视角">俯瞰</button>
+          <button id="view-reset" class="button ghost icon-button" aria-label="恢复默认视角" title="恢复当前视角的方向和缩放">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.8 9a6.3 6.3 0 1 1 1.8 5.5M3.8 4.5V9h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="fullscreen" class="button ghost icon-button" aria-label="切换全屏"><svg viewBox="0 0 20 20" fill="none"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <button id="drawer-toggle" class="button filled" aria-expanded="false"><span class="brace">{ }</span> Python 工作台</button>
+        </nav>
+      </header>
+
+      <aside class="mission hud" aria-label="当前委托">
+        <div class="mission-kicker"><span id="section-no">01 / 06</span><span id="mission-status" class="status-pill">等待程序</span></div>
+        <h1 id="mission-title">车库试车</h1>
+        <p id="mission-goal">写出你的第一个驾驶程序，再把小车开进交接区。</p>
+        <p id="drill-metrics" class="drill-metrics mono" hidden></p>
+        <div id="mission-steps"></div>
+        <div id="mission-actions" class="action-row"></div>
+        <button id="jobs-toggle" class="inline">委托记录 <span>↗</span></button>
+      </aside>
+
+      <section id="jobs" class="hud floating" hidden aria-label="委托记录">
+        <div class="panel-heading"><h2>委托记录</h2><button id="jobs-close" class="close" aria-label="关闭">×</button></div>
+        <ol id="job-list"></ol>
+      </section>
+
+      <div class="driving-bottom">
+        <div class="speed hud"><div class="speed-caption"><span class="mono">LIVE</span><span>实际车速</span></div><div class="speed-reading"><b id="speed">0.00</b><span>m/s</span></div><div class="speed-extra"><span>目标 <b id="speed-command">0.00</b></span><span class="pipe"></span><span>转向 <b id="steer">0.0°</b></span></div></div>
+        <div class="drive-state"><span id="drive-help" class="hud">点击画面 <b>接收玩家代码读取的按键</b></span><span id="contact" class="hud" hidden></span><span id="view-help" class="hud">左键拖动看四周 · 滚轮缩放</span></div>
+      </div>
+
+      <section class="location hud" aria-label="园区小地图">
+        <button id="atlas-open" class="map-header"><span><i></i>园区地图</span><span>展开 ↗</span></button>
+        <canvas id="minimap" width="480" height="310"></canvas>
+        <footer><b id="minimap-spot">西区 · 试验车库</b><span>北 ↑</span></footer>
+      </section>
+
+      <aside id="drawer" class="drawer" hidden aria-label="Python 工作台">
+        <div class="panel-heading"><div><div class="mono kicker">PYTHON WORKSPACE</div><h2>车辆工作台</h2></div><button id="drawer-close" class="close" aria-label="收起工作台">×</button></div>
+        <div class="editor-tools">
+          <select id="code-slot" aria-label="程序文件"></select>
+          <button id="create-code" class="button ghost" hidden aria-label="新建程序">＋</button>
+          <button id="save-code" class="button ghost">保存</button>
+          <button id="example-open" class="button ghost">可运行示例</button>
+          <button id="run-code" class="button filled">▶ 运行</button>
+          <button id="stop-code" class="button ghost">停止</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="工作台页面">
+          <button role="tab" aria-selected="true" data-tab="code">程序</button>
+          <button role="tab" aria-selected="false" data-tab="sensors">传感器</button>
+          <button role="tab" aria-selected="false" data-tab="logs">日志</button>
+          <button role="tab" aria-selected="false" data-tab="api">接口</button>
+        </div>
+        <section id="tab-code" class="workspace-page">
+          <div id="editor"></div>
+          <div class="key-status"><span>按键</span><span id="pressed-keys">未按下</span></div>
+        </section>
+        <section id="tab-sensors" class="workspace-page scrollable" hidden>
+          <div class="instrument-bar">
+            <div><h3>传感器监视器</h3><p id="sensor-clock">等待仿真数据</p></div>
+            <div class="action-row">
+              <button id="sensor-freeze" class="button ghost" aria-pressed="false">冻结</button>
+              <button id="sensor-export" class="button ghost" disabled>导出 JSON</button>
+            </div>
+          </div>
+          <p class="sensor-note">设备由运行中的 Python 程序打开。首次调试可载入诊断代码，再点击运行。</p>
+          <button id="sensor-probe" class="button ghost sensor-probe">载入诊断代码</button>
+          <section class="instrument">
+            <h4>相机原图</h4>
+            <div id="sensor-status" class="instrument-meta"></div>
+            <div id="sensor-photos" class="photos"></div>
+          </section>
+          <section id="debug-instrument" class="instrument" hidden>
+            <h4>Python 图像处理</h4>
+            <p class="instrument-meta">各处理图标注它所使用的原始帧编号。</p>
+            <div id="debug-photos" class="photos"></div>
+          </section>
+          <section class="instrument">
+            <h4>超声波 <span>四向 · 量程 3 m</span></h4>
+            <table class="instrument-table"><thead><tr><th>探头</th><th>状态</th><th>距离</th><th>时间</th></tr></thead><tbody id="sonar-rows"></tbody></table>
+          </section>
+          <section class="instrument">
+            <h4>毫米波雷达 <span>前向</span></h4>
+            <p id="radar-meta" class="instrument-meta"></p>
+            <canvas id="radar-plot" width="440" height="180" aria-label="前向雷达检测分布"></canvas>
+            <table class="instrument-table"><thead><tr><th>检测</th><th>距离 m</th><th>方位 °</th><th>相对速度 m/s</th></tr></thead><tbody id="radar-rows"></tbody></table>
+          </section>
+          <section class="instrument">
+            <h4>里程计</h4><p id="odometry-meta" class="instrument-meta"></p>
+          </section>
+          <section class="instrument">
+            <h4>车辆动力学</h4><p id="dynamics-meta" class="instrument-meta"></p>
+          </section>
+          <details class="instrument"><summary>查看当前 JSON</summary><pre id="sensor-json"></pre></details>
+        </section>
+        <section id="tab-logs" class="workspace-page scrollable" hidden><pre id="logs">程序日志会显示在这里。</pre></section>
+        <section id="tab-api" class="workspace-page scrollable api" hidden>
+          <a class="button ghost manual-link" href="/guide/" target="_blank" rel="noopener">打开完整使用与开发手册 ↗</a>
+          <h3>按键与驾驶</h3>
+          <p>从 <code>carlab_park</code> 导入 <code>Node</code>，再用 <code>Node("我的小车")</code> 创建节点。</p>
+          <dl>
+            <dt>node.step(seconds=0.05)</dt><dd>等待一个仿真周期并刷新按键。可用于 while 循环，程序停止时返回 False。</dd>
+            <dt>node.key_pressed("KeyW")</dt><dd>返回键是否按下。可读 <code>KeyW</code>、<code>ArrowUp</code>、<code>Space</code> 等物理键，映射由你定义。</dd>
+            <dt>node.drive(speed_mps, steering_rad)</dt><dd>车速单位 m/s，负值倒车。前轮转角用弧度，正值左转。请在循环中更新控制指令，0.5 秒未更新将减速停车。</dd>
+            <dt>node.read_odometry()</dt><dd>读取相对关卡起点的前向、左向位移和航向，以及当前车速、前轮转角与仿真时间。重新放置车辆时里程计归零。</dd>
+            <dt>node.read_dynamics()</dt><dd>读取车体横向速度 <code>lateral_speed_mps</code>、偏航角速度 <code>yaw_rate_rps</code>、侧滑状态 <code>slipping</code>，以及 <code>grounded</code>、离地高度和垂直速度。无需开启设备。</dd>
+          </dl>
+          <h3>打开和读取传感器</h3>
+          <dl>
+            <dt>node.camera("front").open()</dt><dd>打开前视相机，<code>rear</code> 为后视。用 <code>read_camera("front")</code> 获取最新帧，包含 BGR <code>image</code>、<code>frame_id</code> 和 <code>time</code>。</dd>
+            <dt>node.ultrasonic("front").open()</dt><dd>可选 <code>front</code>、<code>rear</code>、<code>left</code>、<code>right</code>。用 <code>read_ultrasonic("front")</code> 读取 <code>distance_m</code> 和 <code>valid</code>。</dd>
+            <dt>node.radar().open()</dt><dd>打开前向毫米波雷达。<code>read_radar()</code> 返回最新检测帧，<code>detections</code> 中包含距离 <code>range_m</code>、方位 <code>azimuth_rad</code> 和相对径向速度 <code>range_rate_mps</code>。</dd>
+          </dl>
+          <p>设备关闭或尚未收到数据时，读取返回 <code>None</code>。使用 <code>.close()</code> 关闭设备。</p>
+          <h3>查看图像处理</h3>
+          <dl>
+            <dt>node.show_image(name, image, frame_id)</dt><dd>把处理图发到传感器页，使用不同名称分别展示。</dd>
+            <dt>node.show_pipeline(stages, frame_id)</dt><dd>用字典一次传入多个阶段，最多 8 张，按原画面编号关联。</dd>
+          </dl>
+        </section>
+        <div class="drawer-footer"><span id="code-state">本机运行</span><span id="code-file">manual.py</span></div>
+      </aside>
+
+      <dialog id="atlas" class="dialog atlas">
+        <div class="panel-heading"><div><div class="mono kicker">MOUNTAIN PARK</div><h2>园区地图</h2></div><button class="close" data-close="atlas" aria-label="关闭">×</button></div>
+        <div class="atlas-content">
+          <canvas id="atlas-map" width="960" height="720"></canvas>
+          <div class="atlas-side"><h3>委托地标</h3><div id="atlas-sites"></div>
+            <section id="challenge-area" hidden>
+              <h3>布置挑战</h3>
+              <p>停止程序后，选一个道具，点击地图高亮区域放置。</p>
+              <select id="prop-kind" aria-label="道具类型"><option value="cone">锥桶</option><option value="barrier">围挡</option><option value="start">起点</option><option value="gate">检查点</option><option value="finish">终点</option></select>
+              <div class="action-row"><button id="undo-prop" class="button ghost">撤销</button><button id="clear-props" class="button ghost">恢复原场景</button></div>
+              <form id="save-layout" class="inline-form"><input id="layout-name" maxlength="36" placeholder="挑战名称" aria-label="挑战名称" required><button class="button filled">保存</button></form>
+              <select id="load-layout" aria-label="载入已保存的挑战"><option value="">载入挑战</option></select>
+              <p id="challenge-status"></p>
+            </section>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="garage-dialog" class="dialog garage">
+        <div class="panel-heading"><div><div id="garage-kicker" class="mono kicker">VEHICLE COLLECTION</div><h2 id="garage-title">车库</h2></div><button class="close" data-close="garage-dialog" aria-label="关闭">×</button></div>
+        <div id="garage-show"><div id="garage-model"></div><div class="car-place"><span id="car-index">01</span><h3 id="car-title">巡山 01</h3><p id="car-text">园区训练车</p><button id="use-car" class="button filled">使用这辆车</button></div></div>
+        <div id="garage-list" aria-label="车型"></div>
+      </dialog>
+
+      <dialog id="example-dialog" class="dialog atlas">
+        <div class="panel-heading"><div><div class="mono kicker">PYTHON EXAMPLES</div><h2>可运行示例</h2></div><button class="close" data-close="example-dialog" aria-label="关闭">×</button></div>
+        <div class="example-grid">
+          <div class="example-list-column">
+            <div id="example-list" aria-label="示例关卡"></div>
+            <div id="drill-list" aria-label="操控练习"></div>
+          </div>
+          <section class="example-detail">
+            <h3 id="example-title"></h3>
+            <label id="keyboard-options" class="keyboard-options">键盘程序写法
+              <select id="keyboard-implementation"><option value="node">内置 Node</option><option value="http">Python 标准库 HTTP</option></select>
+            </label>
+            <p id="example-hint"></p>
+            <pre id="example-source" tabindex="0" aria-label="示例源代码"></pre>
+            <div class="action-row">
+              <button id="example-load" class="button ghost">载入本关</button>
+              <button id="example-practice" class="button filled">试跑此关</button>
+            </div>
+            <p>试跑使用独立关卡状态，退出后可继续正式委托。</p>
+          </section>
+        </div>
+      </dialog>
+
+      <dialog id="new-code" class="dialog small">
+        <div class="panel-heading"><h2>新建程序</h2><button class="close" data-close="new-code" aria-label="关闭">×</button></div>
+        <form id="new-code-form" class="inline-form"><input id="new-code-name" maxlength="36" placeholder="程序名称" aria-label="程序名称" required><button class="button filled">创建</button></form>
+      </dialog>
+      <div id="toast" role="status" hidden></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
