@@ -52,8 +52,8 @@ def prepare_runtime(source, runtime, wheels):
          "--no-compile","--target",str(packages),*(str(wheel) for wheel in wheels)],
         check=True,
     )
-    # Embedded Python uses this file in place of PYTHONPATH, including for student scripts.
-    (runtime/"python312._pth").write_text("python312.zip\n.\nLib/site-packages\n..\nimport site\n",encoding="ascii")
+    # Keep third-party packages and the student SDK local, without loading the user's site-packages.
+    (runtime/"python312._pth").write_text("python312.zip\n.\nLib/site-packages\n..\n",encoding="ascii")
     subprocess.run([str(runtime/"python.exe"),"-X","utf8","-B","-c",
                     "import fastapi, uvicorn, psutil, cv2, numpy, websockets"],check=True)
 
@@ -85,6 +85,8 @@ def main():
             runtime = Path(temp)/"runtime"
             prepare_runtime(args.embed_python.resolve(),runtime,selected)
         bundle = stack.enter_context(zipfile.ZipFile(out,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=5))
+        if runtime:
+            bundle.write(ROOT/"docs/Windows便携版快速开始.txt",prefix+"/开始游戏.txt")
         for name in FILES:
             bundle.write(ROOT/name,prefix+"/"+name)
         for path in sorted((ROOT/"park").glob("*.py")):
@@ -97,7 +99,7 @@ def main():
         if runtime:
             for path in sorted(runtime.rglob("*")):
                 relative = path.relative_to(runtime)
-                if path.is_file() and not relative.parts[:3] == ("Lib","site-packages","bin"):
+                if path.is_file() and relative.parts[:3] not in {("Lib","site-packages","bin"),("Lib","site-packages","Scripts")}:
                     bundle.write(path,prefix+"/runtime/"+relative.as_posix())
         else:
             for wheel in selected:

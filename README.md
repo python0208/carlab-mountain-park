@@ -6,8 +6,8 @@
 
 从 [GitHub Releases](https://github.com/python0208/carlab-mountain-park/releases/latest) 下载嘉陵折岸 Windows 学生包。Blender 地图工程和原始车模也在同一个发布页面。
 
-1. 准备 Windows 10 或 Windows 11 x64 和 Python 3.12 x64。
-2. 解压 Windows 学生包，双击 `Start-CARLAB.cmd`。首次运行从包内安装依赖，随后打开游戏页面。原版使用 `http://127.0.0.1:8790`，「嘉陵折岸」学生包使用 `http://127.0.0.1:8804`。
+1. 在 Windows 10 或 Windows 11 x64 完整解压便携学生包。包内已准备好 Python 和项目依赖。使用无 `runtime` 目录的旧学生包时，请先安装 Python 3.12 x64。
+2. 双击 `Start-CARLAB.cmd`，游戏会自动打开。若浏览器未自动打开，输入启动窗口显示的地址。「嘉陵折岸」学生包默认使用 `http://127.0.0.1:8804`。
 3. 点击 **Python 工作台**，在空白编辑器中写代码。可以先打开 **接口**，查看按键、转向和速度的用法。
 4. 点击 **运行**，把焦点交给游戏画面。按键映射由你的 Python 程序决定。再次打开编辑器输入时，驾驶键会清空。
 
@@ -100,6 +100,8 @@ npm --prefix frontend run build
 .\.venv\Scripts\python.exe tests/browser_smoke.py --relative-data --drills
 .\.venv\Scripts\python.exe scripts/package_student.py --wheelhouse D:\path\to\wheels
 ```
+
+生成便携学生包时，使用 Python 3.12 x64 运行同一个打包脚本，加上 `--embed-python`，指向 [Python 3.12.10 官方发布页](https://www.python.org/downloads/release/python-31210/) 的 Windows 64 位嵌入版 ZIP。打包时从本地轮子安装依赖，成品启动时直接使用包内运行环境。
 
 浏览器验证使用本机 Chrome，在临时目录运行。测试程序用于验证任务规则和闭环，学生安装包只包含游戏和接口。
 
